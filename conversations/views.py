@@ -1,4 +1,3 @@
-from django.shortcuts import render
 from rest_framework import viewsets, status
 from rest_framework.response import Response
 from rest_framework.decorators import action
@@ -22,11 +21,21 @@ class ConversationViewSet(viewsets.ModelViewSet):
 
     serializer_class = ConversationSerializer
     
-
     def get_queryset(self):
         # Only return conversations owned by the current user.
         # prefetch_related reduces extra DB queries when loading messages.
-        return Conversation.objects.filter(user=self.request.user).prefetch_related('messages')
+        queryset = (
+            Conversation.objects
+            .filter(user=self.request.user)
+            .prefetch_related('messages')
+        )
+
+        search = self.request.query_params.get("search")
+
+        if search:
+            queryset = queryset.filter(messages__content__icontains=search)
+
+        return queryset.distinct()
 
 
     def perform_create(self, serializer):
@@ -72,3 +81,4 @@ class ConversationViewSet(viewsets.ModelViewSet):
             },
             status=status.HTTP_201_CREATED
         )
+

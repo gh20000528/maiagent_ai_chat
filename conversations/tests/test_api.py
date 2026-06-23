@@ -62,4 +62,29 @@ def test_conversation_list_only_returns_user_conversations(user, django_user_mod
     assert len(response.data) == 1
     assert response.data[0]['id'] == own_conversation.id
 
+
+@pytest.mark.django_db
+def test_search_conversations_by_message_content(user):
+    client = APIClient()
+    client.force_authenticate(user=user)
+
+    matched_conversation = Conversation.objects.create(user=user)
+    Message.objects.create(
+        conversation = matched_conversation,
+        role = 'user',
+        content = 'Hello AI'
+    )
+
+    unmatched_conversation = Conversation.objects.create(user=user)
+    Message.objects.create(
+        conversation = unmatched_conversation,
+        role = 'user',
+        content = 'banana only'
+    )
+
+    response = client.get("/api/conversations/?search=Hello")
+
+    assert response.status_code == 200
+    assert len(response.data) == 1
+    assert response.data[0]["id"] == matched_conversation.id
     
