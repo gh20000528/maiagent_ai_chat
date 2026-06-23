@@ -2,6 +2,7 @@ from django.test import TestCase
 from .models import Message
 from celery import shared_task
 from .models import Conversation
+from ai_service.providers import get_ai_provider
 
 import time
 import logging
@@ -20,7 +21,8 @@ def generate_ai_reply(message_id):
     try:
         time.sleep(3)
 
-        fake_reply = f"AI 回覆: 我已收到你的訊息 「{user_message.content}」"
+        provider = get_ai_provider("mock")
+        fake_reply = provider.generate_reply(user_message.content)
 
         Message.objects.create(
             conversation = conversation,

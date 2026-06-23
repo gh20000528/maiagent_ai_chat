@@ -140,6 +140,23 @@ Request:
 }
 ```
 
+### Search Conversations
+
+GET
+
+```http
+/api/conversations/?search=keyword
+```
+
+Example:
+
+```http
+/api/conversations/?search=Hello
+```
+
+Returns conversations containing messages that match the search keyword.
+
+
 ---
 
 ## Async Message Workflow
@@ -245,3 +262,26 @@ Messages are stored independently so that a conversation can contain multiple us
 * Message Feedback System
 * Multi-Model Routing
 * Unit & Integration Testing
+
+## Testing
+
+Run tests:
+
+```bash
+docker compose -f docker-compose.local.yml exec django pytest conversations/tests
+```
+
+Current coverage includes:
+
+* Conversation creation
+* Message sending workflow
+* Async AI reply generation
+* Conversation search
+* User data isolation
+
+Result:
+
+```text
+5 passed
+```
+
