@@ -11,17 +11,37 @@ from .tasks import generate_ai_reply
 
 
 class ConversationViewSet(viewsets.ModelViewSet):
+    """
+    Main workflow:
+    1. Create or retrieve a conversation.
+    2. Save the user's message.
+    3. Mark the conversation as processing.
+    4. Dispatch a Celery task to generate the assistant reply.
+    5. Return immediately without waiting for the AI response.
+    """
+
     serializer_class = ConversationSerializer
+    
 
     def get_queryset(self):
+        # Only return conversations owned by the current user.
+        # prefetch_related reduces extra DB queries when loading messages.
         return Conversation.objects.filter(user=self.request.user).prefetch_related('messages')
 
+
     def perform_create(self, serializer):
+         # Attach the logged-in user automatically when creating a conversation.
         serializer.save(user=self.request.user)
     
-    # test message "content": "Hello AI"
+
     @action(detail=True, methods=['post'])
     def send_message(self, request, pk=None):
+        """
+        Save a user message and trigger async AI reply generation.
+
+        The API returns processing immediately.
+        The assistant response will be created later by Celery.
+        """
         conversation = self.get_object()
         content = request.data.get('content')
 
@@ -37,6 +57,10 @@ class ConversationViewSet(viewsets.ModelViewSet):
             role='user',
             content=content
         )
+
+
+        # Pass only the message ID to Celery.
+        # This avoids serializing Django model instances across processes.
 
         generate_ai_reply.delay(user_message.id)
 

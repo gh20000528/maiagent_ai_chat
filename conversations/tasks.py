@@ -8,7 +8,8 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-# Create your tests here.
+
+# 模擬一個耗時的任務, 例如呼叫第三方 AI API 來生成回覆訊息
 @shared_task
 def generate_ai_reply(message_id):
     logging.info(f"Generating AI reply for message ID: {message_id}")
